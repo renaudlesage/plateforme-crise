@@ -60,7 +60,7 @@ insert into t_rep (etape, resultat) select 'OC-03 membre : zone (périmètre), s
 insert into t_rep (etape, resultat) select 'OC-04 renvoi du même id ignoré (file hors ligne)',
   pg_temp.essai(membre, format($q$with a as (insert into objets_carte (id, contexte_id, incident_id, nature, libelle, geometrie)
     values ('00000000-0000-4000-8000-0000000000c1', %L, %L, 'point', 'Hors ligne test-oc', %L) on conflict (id) do nothing returning 1)
-    select count(*)::text from a$q$, commune, incident, (select point from t_formes))
+    select count(*)::text from a$q$, commune, incident, (select point from t_formes)))
   || ' puis ' ||
   pg_temp.essai(membre, format($q$with a as (insert into objets_carte (id, contexte_id, incident_id, nature, libelle, geometrie)
     values ('00000000-0000-4000-8000-0000000000c1', %L, %L, 'point', 'Hors ligne test-oc', %L) on conflict (id) do nothing returning 1)
