@@ -41,8 +41,8 @@ insert into t_rep (etape, resultat) select 'OC-00 fixtures commune/membre/incide
 -- 1 à 3. Le membre d'écriture dessine un point, une ligne, une zone ; longueur et surface calculées.
 insert into t_rep (etape, resultat) select 'OC-01 membre : point (PMA)',
   pg_temp.essai(membre, format($q$with o as (insert into objets_carte (contexte_id, incident_id, nature, calque, libelle, symbole, geometrie)
-    values (%L, %L, 'point', 'secours', '  PMA test-oc  ', 'infra_pma', %L) returning libelle, longueur_m, surface_m2, cree_par = auth.uid())
-    select libelle || ' / ' || coalesce(longueur_m::text, 'null') || ' / ' || coalesce(surface_m2::text, 'null') || ' / auteur ' || ok from o(libelle, longueur_m, surface_m2, ok)$q$,
+    values (%L, %L, 'point', 'secours', '  PMA test-oc  ', 'infra_pma', %L) returning libelle, longueur_m, surface_m2, cree_par = auth.uid() as ok)
+    select libelle || ' / ' || coalesce(longueur_m::text, 'null') || ' / ' || coalesce(surface_m2::text, 'null') || ' / auteur ' || ok from o$q$,
     commune, incident, (select point from t_formes)))
   from t_ids;
 insert into t_rep (etape, resultat) select 'OC-02 membre : ligne (barrage), longueur ~200 m',
@@ -111,7 +111,7 @@ insert into t_rep (etape, resultat) select 'OC-13 étranger : écriture refusée
 
 -- 14 à 16. Retrait : l'heure et l'auteur sont posés par la base, l'objet ne se modifie plus, et rien ne se supprime.
 insert into t_rep (etape, resultat) select 'OC-14 retrait du barrage',
-  pg_temp.essai(membre, $q$with o as (update objets_carte set retire_le = '2000-01-01' where libelle = 'Barrage test-oc' returning retire_le > now() - interval '1 minute', retire_par = auth.uid()) select format('heure serveur %s, auteur %s', a, b) from o(a, b)$q$)
+  pg_temp.essai(membre, $q$with o as (update objets_carte set retire_le = '2000-01-01' where libelle = 'Barrage test-oc' returning retire_le > now() - interval '1 minute' as a, retire_par = auth.uid() as b) select format('heure serveur %s, auteur %s', a, b) from o$q$)
   from t_ids;
 insert into t_rep (etape, resultat) select 'OC-15 objet retiré non modifiable',
   pg_temp.essai(membre, $q$with o as (update objets_carte set libelle = 'Barrage bis' where libelle = 'Barrage test-oc' returning 1) select count(*)::text from o$q$)
