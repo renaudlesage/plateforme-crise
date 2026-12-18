@@ -16,6 +16,8 @@ import {
   ilYA,
   useCouchesCarte,
   formeCarteZone,
+  OutilsDessin,
+  useObjetsCarte,
 } from '@plateforme-crise/shared'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
@@ -179,6 +181,7 @@ export default function Carte() {
     if (affiches === null && incidentChoisi) setAffiches([incidentChoisi.id])
   }, [affiches, incidentChoisi])
   const ids = useMemo(() => new Set(affiches ?? []), [affiches])
+  const dessins = useObjetsCarte(supabase, contexteId, affiches ?? [])
 
   const disciplineVisible = (d) => disciplinesVues === null || disciplinesVues.includes(d ?? 'aucune')
   const basculerDiscipline = (v) =>
@@ -519,7 +522,9 @@ export default function Carte() {
           selection={selection}
           onClicCarte={mode ? (p) => setSelection(p) : null}
           hauteur={mode ? '45vh' : '52vh'}
-        />
+        >
+          {!mode && <OutilsDessin objets={dessins.objets} ecrire={ecrire} contexteId={contexteId} incidentId={ids.has(incidentId) ? incidentId : (affiches?.[0] ?? null)} />}
+        </CarteCrise>
       )}
 
       {!mode && (

@@ -14,6 +14,8 @@ import {
   ilYA,
   useCouchesCarte,
   formeCarteZone,
+  OutilsDessin,
+  useObjetsCarte,
 } from '@plateforme-crise/shared'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
@@ -276,6 +278,7 @@ export default function Carte() {
   }, [marqueurs, equipes, aides, entraide, couches.equipes, couches.aides, couches.entraide, ids])
 
   // Incident auquel rattacher un nouveau point : le seul affiché, sinon celui choisi dans la liste.
+  const dessins = useObjetsCarte(supabase, contexteId, incidentsAffiches.map((i) => i.id))
   const incidentId = incidentsAffiches.length === 1 ? incidentsAffiches[0].id : (incidentsAffiches.find((i) => i.id === incidentCible) ?? incidentsAffiches[0])?.id ?? null
 
   function fermer() {
@@ -359,14 +362,15 @@ export default function Carte() {
       <p className="text-sm text-sourdine mb-3">
         Cochez les incidents à voir : un seul pour le suivre de près, tous pour une catastrophe à plusieurs
         incidents. Les référentiels du contexte restent affichés dans les deux cas. On peut aussi poser ou
-        corriger un point terrain ou un moyen engagé d'ici.
+        corriger un point terrain ou un moyen engagé d'ici, et dessiner sur la carte (points, lignes, zones) avec la
+        barre d'outils en haut de la carte.
       </p>
 
       {info && <p className="text-sm text-ok mb-2">{info}</p>}
 
-      {mode && incidentsAffiches.length > 1 && !mode.existant && mode.type !== 'localiser' && (
+      {((mode && !mode.existant && mode.type !== 'localiser') || !mode) && incidentsAffiches.length > 1 && (
         <div className="mb-2 flex items-center gap-2 text-sm">
-          <label className="text-xs text-sourdine" htmlFor="incident-cible">Rattacher à l'incident :</label>
+          <label className="text-xs text-sourdine" htmlFor="incident-cible">{mode ? "Rattacher à l'incident :" : "Les dessins se rattachent à :"}</label>
           <select id="incident-cible" value={incidentId ?? ''} onChange={(e) => setIncidentCible(e.target.value)} style={{ width: 'auto' }}>
             {incidentsAffiches.map((i) => (
               <option key={i.id} value={i.id}>{i.nom}</option>
@@ -498,7 +502,10 @@ export default function Carte() {
             selection={selection}
             onClicCarte={mode ? (p) => setSelection(p) : null}
             hauteur={mode ? '50vh' : '65vh'}
-          />
+          >
+            {!mode && <OutilsDessin objets={dessins.objets} ecrire={ecrire} contexteId={contexteId} incidentId={incidentId} />}
+          </CarteCrise>
+          {dessins.erreur && <p className="text-sm text-chaud mt-1">Dessins : {dessins.erreur}</p>}
           {!mode && (
             <div className="mt-3 space-y-2">
               <MoyensEngages
