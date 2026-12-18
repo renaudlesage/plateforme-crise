@@ -62,6 +62,7 @@ declare
   v_n integer;
   v_longueur double precision;
   v_surface double precision;
+  v_type text;
 begin
   if tg_op = 'UPDATE' then
     if old.retire_le is not null then
@@ -100,9 +101,10 @@ begin
     return new;
   end if;
 
-  if new.geometrie->>'type' is distinct from case new.nature when 'point' then 'Point' when 'ligne' then 'LineString' else 'Polygon' end then
-    raise exception 'Forme invalide : un % GeoJSON est attendu pour un objet de nature %.',
-      case new.nature when 'point' then 'Point' when 'ligne' then 'LineString' else 'Polygon' end, new.nature
+  -- Type GeoJSON attendu, calculé à part : un « case … then » dans la condition d'un « if … then » trompe PL/pgSQL.
+  v_type := case new.nature when 'point' then 'Point' when 'ligne' then 'LineString' else 'Polygon' end;
+  if new.geometrie->>'type' is distinct from v_type then
+    raise exception 'Forme invalide : un % GeoJSON est attendu pour un objet de nature %.', v_type, new.nature
       using errcode = 'P0034';
   end if;
   begin
