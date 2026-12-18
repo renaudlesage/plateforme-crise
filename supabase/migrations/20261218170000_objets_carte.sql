@@ -18,7 +18,7 @@
 -- Garde-fous en base : incident du même contexte, contexte / incident / nature figés, GeoJSON conforme à la nature
 -- (point ; ligne de 2 à 200 points ; zone d'un anneau, 3 à 200 coins, sans croisement), coordonnées plausibles,
 -- 100 km de long et 500 km² au plus. La longueur et la surface sont calculées ici.
--- Aucune donnée existante n'est modifiée. Rejouable.
+-- Aucune donnée existante n'est modifiée. Aucun DROP. Rejouable.
 
 create table if not exists public.objets_carte (
   id uuid primary key default gen_random_uuid(),
@@ -158,21 +158,26 @@ create or replace trigger objets_carte_controle
 
 alter table public.objets_carte enable row level security;
 
-drop policy if exists objets_carte_select on public.objets_carte;
-create policy objets_carte_select on public.objets_carte
-  for select to authenticated
-  using (public.a_capacite(contexte_id, 'incidents', 'lire'));
-
-drop policy if exists objets_carte_insert on public.objets_carte;
-create policy objets_carte_insert on public.objets_carte
-  for insert to authenticated
-  with check (public.a_capacite(contexte_id, 'incidents', 'creer'));
-
-drop policy if exists objets_carte_update on public.objets_carte;
-create policy objets_carte_update on public.objets_carte
-  for update to authenticated
-  using (public.a_capacite(contexte_id, 'incidents', 'modifier'))
-  with check (public.a_capacite(contexte_id, 'incidents', 'modifier'));
+-- Politiques créées seulement si absentes : rejouable sans DROP.
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'objets_carte' and policyname = 'objets_carte_select') then
+    create policy objets_carte_select on public.objets_carte
+      for select to authenticated
+      using (public.a_capacite(contexte_id, 'incidents', 'lire'));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'objets_carte' and policyname = 'objets_carte_insert') then
+    create policy objets_carte_insert on public.objets_carte
+      for insert to authenticated
+      with check (public.a_capacite(contexte_id, 'incidents', 'creer'));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'objets_carte' and policyname = 'objets_carte_update') then
+    create policy objets_carte_update on public.objets_carte
+      for update to authenticated
+      using (public.a_capacite(contexte_id, 'incidents', 'modifier'))
+      with check (public.a_capacite(contexte_id, 'incidents', 'modifier'));
+  end if;
+end $$;
 
 -- Pas de suppression : aucune politique ni aucun droit DELETE pour les rôles applicatifs.
 revoke all on public.objets_carte from public, anon, authenticated;
