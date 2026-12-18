@@ -97,6 +97,7 @@ function MemoriserFond() {
  * @param {number|null} [zoomRecentrage] - zoom appliqué lors d'un recentrage (sinon on garde le zoom courant)
  * @param {string} [messagePleinEcran] - en plein écran + mode sélection : consigne affichée dans la barre du bas
  * @param {string} [hauteur] - toute valeur CSS valide, ex. '420px' ou '60vh'
+ * @param {import('react').ReactNode} [children] - couches react-leaflet en plus (outils de dessin)
  */
 export default function CarteCrise({
   centre,
@@ -113,6 +114,7 @@ export default function CarteCrise({
   couches = [],
   traces = [], // [{ id, points: [[lat, lon], …], couleur, libelle }] : itinéraires, tracés
   sommets = [], // [[lat, lon], …] : sommets d'un contour en cours de tracé (le premier est cerclé de blanc)
+  children = null, // couches ajoutées dans la carte (ex. OutilsDessin), rendues au-dessus des autres
 }) {
   // Plein écran « maison » (CSS fixed) plutôt que l'API Fullscreen : Safari sur iPhone ne la
   // propose pas pour un élément quelconque, et on veut garder la même carte (zoom, position).
@@ -279,6 +281,7 @@ export default function CarteCrise({
         ))}
 
         {selection && <Marker position={[selection.lat, selection.lon]} icon={iconeSelection()} />}
+        {children}
       </MapContainer>
     </div>
   )
