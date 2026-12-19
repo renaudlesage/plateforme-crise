@@ -34,6 +34,9 @@ self.addEventListener('fetch', (event) => {
   // Jamais mettre en cache les appels cross-origin (API Supabase REST/RPC, etc.)
   if (url.origin !== self.location.origin) return
 
+  // Version en ligne (bandeau « Mettre à jour ») : toujours le réseau, jamais en cache
+  if (url.pathname === '/version.json') return
+
   // Navigation (chargement/rechargement de page) : network-first, repli cache = app shell hors-ligne
   if (requete.mode === 'navigate') {
     event.respondWith(
